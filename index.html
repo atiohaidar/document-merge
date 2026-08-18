@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents Merge - Word & PPT Mail Merge</title>
+    <meta name="description"
+        content="Generate individual or merged Word (.docx) and PowerPoint (.pptx) documents from Excel/CSV/Pasted datasets 100% client-side in your browser.">
+    <!-- Distinctive Google Fonts: Instrument Sans & IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <!-- Top Navigation -->
+        <header class="app-header">
+            <div class="header-container">
+                <div class="brand-group">
+                    <div class="brand-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                    </div>
+                    <div class="brand-info">
+                        <h1 class="brand-title">Documents Merge</h1>
+                        <span class="brand-tagline">Word & PPT Mail Merge Automation</span>
+                    </div>
+
+                </div>
+
+                <div class="header-actions">
+                    <!-- Dual Sample Load Buttons -->
+                    <div class="sample-btn-group">
+                        <button id="btn-load-sample-word" class="btn btn-secondary btn-sm"
+                            title="Muat template Surat Word (.docx) & data sampel">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
+                            Sample Word
+                        </button>
+                        <button id="btn-load-sample-ppt" class="btn btn-secondary btn-sm"
+                            title="Muat template Presentasi PPTX & data sampel">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                            Sample PPT
+                        </button>
+                    </div>
+
+                    <button id="btn-theme-toggle" class="btn-icon" aria-label="Toggle Theme"
+                        title="Ganti Mode Gelap / Terang">
+                        <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content (Flattened Hierarchy) -->
+        <main class="main-container">
+            <!-- Step 1: Upload Files -->
+            <section class="workflow-step upload-section">
+                <div class="section-header">
+                    <div class="step-num">1</div>
+                    <div class="section-title-group">
+                        <h2>Upload Template Dokumen & Dataset</h2>
+                        <p>Pilih master template Word (<strong>.docx</strong>) atau PowerPoint (<strong>.pptx</strong>)
+                            beserta dataset spreadsheet</p>
+                    </div>
+                </div>
+
+                <div class="dropzones-grid">
+                    <!-- Dropzone A: Word / PPTX Template -->
+                    <div class="dropzone-card" id="dropzone-template">
+                        <input type="file" id="input-template" accept=".docx, .pptx" class="file-input-hidden">
+                        <div class="dropzone-content">
+                            <div class="dropzone-icon doc-color" id="template-icon-container">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <path d="M9 13h6"></path>
+                                    <path d="M9 17h3"></path>
+                                </svg>
+                            </div>
+                            <div class="dropzone-text">
+                                <h3 class="dz-title">Template Dokumen (.docx / .pptx)</h3>
+                                <p class="dz-sub">Drag & drop atau klik untuk upload <strong>Word (.docx)</strong> atau
+                                    <strong>PPT (.pptx)</strong>
+                                </p>
+                                <span class="dz-hint">Berisi tag placeholder seperti &lt;&lt;NO&gt;&gt;,
+                                    &lt;&lt;NAMA&gt;&gt;, {{JABATAN}}</span>
+                            </div>
+                        </div>
+                        <div class="file-loaded-badge" id="badge-template" style="display: none;">
+                            <div class="file-loaded-info">
+                                <div class="file-loaded-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <polyline points="14 2 14 8 20 8"></polyline>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="file-name-text" id="template-file-name">template.docx</div>
+                                    <div class="file-meta-text" id="template-meta">Ready</div>
+                                </div>
+                            </div>
+                            <button class="btn-remove" id="btn-remove-template" title="Hapus file">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Column B: Dataset (Upload or Paste Table) -->
+                    <div class="dataset-container-card">
+                        <div class="dataset-tabs-header">
+                            <button type="button" class="tab-pill-btn active" id="tab-btn-file">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                                Upload File (.xlsx/.csv)
+                            </button>
+                            <button type="button" class="tab-pill-btn" id="tab-btn-paste">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2">
+                                    </path>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                </svg>
+                                Paste Tabel Data
+                            </button>
+                        </div>
+
+                        <!-- Pane 1: File Dropzone -->
+                        <div class="tab-pane active" id="pane-file">
+                            <div class="dropzone-card" id="dropzone-data">
+                                <input type="file" id="input-data" accept=".xlsx, .xls, .csv" class="file-input-hidden">
+                                <div class="dropzone-content">
+                                    <div class="dropzone-icon excel-color">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="8" y1="13" x2="16" y2="13"></line>
+                                            <line x1="8" y1="17" x2="16" y2="17"></line>
+                                            <line x1="10" y1="9" x2="10" y2="21"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="dropzone-text">
+                                        <h3 class="dz-title">Dataset Spreadsheet</h3>
+                                        <p class="dz-sub">Drag & drop atau upload <strong>.xlsx / .xls / .csv</strong>
+                                        </p>
+                                        <span class="dz-hint">Tabel data berisi kolom yang sesuai dengan tag</span>
+                                    </div>
+                                </div>
+                                <div class="file-loaded-badge" id="badge-data" style="display: none;">
+                                    <div class="file-loaded-info">
+                                        <div class="file-loaded-icon">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z">
+                                                </path>
+                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="file-name-text" id="data-file-name">data.xlsx</div>
+                                            <div class="file-meta-text" id="data-meta">Ready</div>
+                                        </div>
+                                    </div>
+                                    <button class="btn-remove" id="btn-remove-data" title="Hapus file">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pane 2: Paste Area -->
+                        <div class="tab-pane" id="pane-paste" style="display: none;">
+                            <div class="paste-table-card">
+                                <textarea id="paste-textarea" class="paste-textarea" rows="6"
+                                    placeholder="Paste data tabel dari Excel / Google Sheets di sini (Ctrl+V)...&#10;&#10;Contoh format (Tab-separated):&#10;NO	NAMA	JABATAN	TANGGAL&#10;001	Budi Santoso	Lead Engineer	2026-08-18&#10;002	Siti Rahmawati	Product Manager	2026-08-18&#10;003	Kevin Pratama	Growth Specialist	2026-08-18"></textarea>
+                                <div class="paste-actions">
+                                    <button type="button" id="btn-apply-paste" class="btn btn-primary btn-sm">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <polyline points="20 6 9 17 4 12"></polyline>
+                                        </svg>
+                                        Terapkan Data
+                                    </button>
+                                    <button type="button" id="btn-sample-paste" class="btn btn-secondary btn-sm"
+                                        title="Muat contoh data paste instan">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2">
+                                            <path
+                                                d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2">
+                                            </path>
+                                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                        </svg>
+                                        Isi Contoh Data
+                                    </button>
+                                    <button type="button" id="btn-clear-paste" class="btn btn-secondary btn-sm">
+                                        Bersihkan
+                                    </button>
+                                    <span class="paste-status-badge" id="paste-status-badge"
+                                        style="display: none;"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Auto Tag Mapping (Hidden initially) -->
+            <section class="workflow-step mapping-section" id="mapping-section" style="display: none;">
+                <div class="section-header">
+                    <div class="step-num">2</div>
+                    <div class="section-title-group">
+                        <h2>Mapping Placeholder Tag ke Kolom</h2>
+                        <p>Cocokkan setiap tag di dokumen dengan kolom dari dataset spreadsheet kamu</p>
+                    </div>
+                </div>
+
+                <div class="mapping-grid" id="mapping-grid">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- Step 3: Data Preview (Hidden initially) -->
+            <section class="workflow-step preview-section" id="preview-section" style="display: none;">
+                <div class="section-header">
+                    <div class="step-num">3</div>
+                    <div class="section-title-group">
+                        <h2>Preview Dataset</h2>
+                        <p>Menampilkan 5 baris pertama dari data yang dimuat <span class="preview-badge"
+                                id="preview-count-badge">0 baris</span></p>
+                    </div>
+                </div>
+
+                <div class="preview-table-container">
+                    <table class="preview-table">
+                        <thead id="preview-table-head"></thead>
+                        <tbody id="preview-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Step 4: Output Configuration (Hidden initially) -->
+            <section class="workflow-step options-section" id="options-section" style="display: none;">
+                <div class="section-header">
+                    <div class="step-num">4</div>
+                    <div class="section-title-group">
+                        <h2>Konfigurasi Output</h2>
+                        <p>Tentukan format berkas dan pola penamaan file hasil generate</p>
+                    </div>
+                </div>
+
+                <div class="options-grid">
+                    <!-- Output Mode -->
+                    <div class="option-group">
+                        <label class="option-label">Pilihan Format Hasil:</label>
+                        <div class="radio-cards-container">
+                            <label class="radio-card">
+                                <input type="radio" name="output_format" value="individual" id="opt-individual" checked>
+                                <div class="radio-card-content">
+                                    <strong class="radio-title" id="individual-title-text">Individual Files
+                                        (ZIP)</strong>
+                                    <span class="radio-desc">Satu file per baris data dalam arsip ZIP</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="output_format" value="merged" id="opt-merged">
+                                <div class="radio-card-content">
+                                    <strong class="radio-title" id="merged-title-text">Single Merged Document</strong>
+                                    <span class="radio-desc" id="merged-desc-text">Satukan semua baris menjadi 1 berkas
+                                        gabungan</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Custom Filename Pattern -->
+                    <div class="option-group" id="filename-group">
+                        <label class="option-label" for="input-filename-pattern">Formula Nama File Individual:</label>
+                        <input type="text" id="input-filename-pattern" class="form-input"
+                            value="Surat_<<NO>>_<<NAMA>>.docx" placeholder="Contoh: Dokumen_<<NO>>_<<NAMA>>.docx">
+                        <span class="input-hint">Gunakan placeholder seperti <code>&lt;&lt;NO&gt;&gt;</code> atau
+                            <code>&lt;&lt;NAMA&gt;&gt;</code></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action & Progress (Hidden initially) -->
+            <section class="workflow-step action-section" id="action-section" style="display: none;">
+                <div class="action-box">
+                    <div class="action-summary-text">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                        <span>Pemrosesan berlangsung lokal di memori browser tanpa transmisi data ke server.</span>
+                    </div>
+                    <button id="btn-generate" class="btn btn-primary btn-generate">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <span id="btn-generate-text">Mulai Generate Dokumen</span>
+                    </button>
+                </div>
+
+                <div class="progress-card" id="progress-card" style="display: none;">
+                    <div class="progress-header">
+                        <span id="progress-status">Memproses dokumen...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progress-bar"></div>
+                    </div>
+                    <div class="progress-details" id="progress-details">Menyiapkan berkas...</div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Documents Merge (Pure Frontend Edition) • OpenXML (.docx / .pptx) Mail Merge Engine • Client-Side
+                Architecture</p>
+        </footer>
+    </div>
+
+    <!-- Alert / Toast Container -->
+    <div class="alert-container" id="alert-container"></div>
+
+    <!-- Vendor Libraries (Local with CDN fallback) -->
+    <script src="vendor/jszip.min.js"></script>
+    <script>
+        if (typeof JSZip === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>');
+        }
+    </script>
+
+    <script src="vendor/xlsx.full.min.js"></script>
+    <script>
+        if (typeof XLSX === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+        }
+    </script>
+
+    <script src="vendor/FileSaver.min.js"></script>
+    <script>
+        if (typeof saveAs === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"><\/script>');
+        }
+    </script>
+
+    <!-- Embedded Sample Data for Offline 1-Click Demo -->
+    <script src="sample/sample_embedded.js"></script>
+
+    <!-- Core Unified Merger Engine & UI Controller -->
+    <script src="js/doc_merger.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

@@ -1,6 +1,7 @@
 /**
- * Pure Frontend Documents Merge - UI Controller
- * Supports both Microsoft Word (.docx) and Microsoft PowerPoint (.pptx) Mail Merge.
+ * Documents Merge - UI Controller (Retro Full-Page Web App Edition)
+ * Supports Microsoft Word (.docx) and PowerPoint (.pptx) Mail Merge.
+ * 100% Client-Side • Purely Functional • Zero Decorative Clutter
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -18,14 +19,19 @@ document.addEventListener('DOMContentLoaded', () => {
         isProcessing: false
     };
 
-    // DOM Elements
+    // DOM Elements - Status Bar
+    const statusPaneMain = document.getElementById('status-pane-main');
+    const statusPaneType = document.getElementById('status-pane-type');
+    const statusPaneRows = document.getElementById('status-pane-rows');
+    const statusPaneEngine = document.getElementById('status-pane-engine');
+
+    // DOM Elements - Dropzones & Inputs
     const dropzoneTemplate = document.getElementById('dropzone-template');
     const inputTemplate = document.getElementById('input-template');
     const badgeTemplate = document.getElementById('badge-template');
     const templateFileName = document.getElementById('template-file-name');
     const templateMeta = document.getElementById('template-meta');
     const btnRemoveTemplate = document.getElementById('btn-remove-template');
-    const templateIconContainer = document.getElementById('template-icon-container');
 
     const dropzoneData = document.getElementById('dropzone-data');
     const inputData = document.getElementById('input-data');
@@ -45,11 +51,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnClearPaste = document.getElementById('btn-clear-paste');
     const pasteStatusBadge = document.getElementById('paste-status-badge');
 
-    // Sample Load Buttons
+    // Sample Load & Theme Buttons
     const btnLoadSampleWord = document.getElementById('btn-load-sample-word');
     const btnLoadSamplePpt = document.getElementById('btn-load-sample-ppt');
     const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    const themeToggleLabel = document.getElementById('theme-toggle-label');
 
+    // Sections
     const mappingSection = document.getElementById('mapping-section');
     const mappingGrid = document.getElementById('mapping-grid');
     const previewSection = document.getElementById('preview-section');
@@ -78,25 +86,67 @@ document.addEventListener('DOMContentLoaded', () => {
     const alertContainer = document.getElementById('alert-container');
 
     // ==========================================
-    // Theme Management (Light / Dark)
+    // Status Bar Synchronizer
     // ==========================================
-    function initTheme() {
-        const savedTheme = localStorage.getItem('documerge_theme') ||
-            (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', savedTheme);
+    function updateStatusBar() {
+        if (!statusPaneMain) return;
+
+        if (state.isProcessing) {
+            statusPaneMain.textContent = 'Processing mail merge batch...';
+        } else if (state.templateBuffer && state.dataRows.length > 0) {
+            statusPaneMain.textContent = `Ready to merge: ${state.dataRows.length} documents`;
+        } else if (state.templateBuffer) {
+            statusPaneMain.textContent = 'Template loaded. Awaiting dataset...';
+        } else if (state.dataRows.length > 0) {
+            statusPaneMain.textContent = 'Dataset loaded. Awaiting template...';
+        } else {
+            statusPaneMain.textContent = 'Ready';
+        }
+
+        if (statusPaneType) {
+            if (state.templateBuffer) {
+                statusPaneType.textContent = state.docType === 'docx' ? 'Format: Word (.docx)' : 'Format: PPT (.pptx)';
+            } else {
+                statusPaneType.textContent = 'Format: None';
+            }
+        }
+
+        if (statusPaneRows) {
+            statusPaneRows.textContent = `Rows: ${state.dataRows.length}`;
+        }
     }
 
-    btnThemeToggle.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        localStorage.setItem('documerge_theme', newTheme);
-    });
+    // ==========================================
+    // Theme Management (Light Mode Default)
+    // ==========================================
+    function initTheme() {
+        const savedTheme = localStorage.getItem('documerge_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeButtonLabel(savedTheme);
+    }
+
+    function updateThemeButtonLabel(theme) {
+        if (themeToggleLabel) {
+            themeToggleLabel.textContent = theme === 'dark' ? 'Theme: Dark [Active]' : 'Theme: Light';
+        }
+    }
+
+    if (btnThemeToggle) {
+        btnThemeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('documerge_theme', newTheme);
+            updateThemeButtonLabel(newTheme);
+            showAlert(`Theme diubah ke: ${newTheme === 'dark' ? 'Mode Gelap' : 'Mode Terang (Classic Light)'}`, 'info');
+        });
+    }
 
     initTheme();
+    updateStatusBar();
 
     // ==========================================
-    // Toast / Alert Notification Helper (SVG Vector Icons)
+    // Toast / Alert Notification Helper
     // ==========================================
     function showAlert(message, type = 'info', duration = 4000) {
         if (!alertContainer) return;
@@ -104,10 +154,10 @@ document.addEventListener('DOMContentLoaded', () => {
         alert.className = `alert alert-${type}`;
 
         const iconSvg = type === 'success'
-            ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+            ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>`
             : type === 'error'
-                ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
-                : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
+                ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+                : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`;
 
         alert.innerHTML = `
             <div class="alert-icon">${iconSvg}</div>
@@ -118,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             alert.style.opacity = '0';
             alert.style.transform = 'translateY(-10px)';
-            setTimeout(() => alert.remove(), 300);
+            setTimeout(() => alert.remove(), 250);
         }, duration);
     }
 
@@ -183,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.docType = res.docType;
             state.placeholders = res.placeholders;
 
-            // Update UI Labels & Icons
+            // Update UI Labels
             const isWord = res.docType === 'docx';
             const typeLabel = isWord ? 'Microsoft Word (.docx)' : 'PowerPoint (.pptx)';
 
@@ -197,6 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             showAlert(`Template ${typeLabel} berhasil dimuat: ${res.placeholders.length} tag terdeteksi!`, 'success');
             checkReadyState();
+            updateStatusBar();
         } catch (err) {
             console.error(err);
             showAlert(`Gagal membaca file template: ${err.message}`, 'error');
@@ -205,10 +256,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateOutputLabels(isWord) {
         const ext = isWord ? '.docx' : '.pptx';
-        individualTitleText.textContent = `Individual ${isWord ? 'DOCX' : 'PPTX'} (ZIP)`;
-        mergedTitleText.textContent = `Single Merged (${ext})`;
+        individualTitleText.textContent = `Individual ${isWord ? 'DOCX' : 'PPTX'} (ZIP Archive)`;
+        mergedTitleText.textContent = `Single Merged Document (${ext})`;
         mergedDescText.textContent = isWord
-            ? 'Satukan semua data menjadi 1 dokumen Word multi-halaman'
+            ? 'Satukan semua baris menjadi 1 berkas Word multi-halaman'
             : 'Satukan semua baris menjadi 1 file presentasi multi-slide';
 
         btnGenerateText.textContent = `Mulai Generate Dokumen (${isWord ? 'Word' : 'PowerPoint'})`;
@@ -229,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
         badgeTemplate.style.display = 'none';
         dropzoneTemplate.querySelector('.dropzone-content').style.display = 'flex';
         checkReadyState();
+        updateStatusBar();
     });
 
     // ==========================================
@@ -248,6 +300,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const worksheet = workbook.Sheets[firstSheetName];
 
             const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
             if (!jsonData || jsonData.length === 0) {
                 showAlert('File spreadsheet tidak memiliki baris data.', 'error');
                 return;
@@ -266,6 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             showAlert(`Dataset loaded: ${jsonData.length} baris data berhasil dimuat!`, 'success');
             checkReadyState();
+            updateStatusBar();
         } catch (err) {
             console.error(err);
             showAlert(`Gagal membaca spreadsheet: ${err.message}`, 'error');
@@ -281,6 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
         badgeData.style.display = 'none';
         dropzoneData.querySelector('.dropzone-content').style.display = 'flex';
         checkReadyState();
+        updateStatusBar();
     });
 
     // ==========================================
@@ -306,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     function parsePastedTable(rawText) {
         if (!rawText || !rawText.trim()) {
-            showAlert('Teks tabel kosong. Silakan paste data tabel dari spreadsheet terlebih dahulu.', 'error');
+            showAlert('Teks tabel kosong. Silakan paste data tabel terlebih dahulu.', 'error');
             return false;
         }
 
@@ -355,15 +410,11 @@ document.addEventListener('DOMContentLoaded', () => {
         state.dataName = 'Pasted Table Data';
 
         pasteStatusBadge.style.display = 'inline-flex';
-        pasteStatusBadge.innerHTML = `
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
-                <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            ${rows.length} baris & ${headers.length} kolom termuat
-        `;
+        pasteStatusBadge.textContent = `✓ ${rows.length} baris termuat`;
 
         showAlert(`Tabel berhasil dimuat: ${rows.length} baris data terdeteksi.`, 'success');
         checkReadyState();
+        updateStatusBar();
         return true;
     }
 
@@ -389,6 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.dataHeaders = [];
         state.dataName = '';
         checkReadyState();
+        updateStatusBar();
         showAlert('Tabel data berhasil dibersihkan.', 'info');
     });
 
@@ -442,13 +494,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (state.placeholders.length === 0) {
             mappingGrid.innerHTML = `
-                <div class="empty-mapping-notice">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                    </svg>
-                    <span>Tidak ada tag placeholder terdeteksi di dokumen (misal <code>&lt;&lt;NAMA&gt;&gt;</code> atau <code>{{NAMA}}</code>).</span>
+                <div style="grid-column: 1/-1; padding: 6px; font-size: 12px; color: var(--text-muted);">
+                    Tidak ada tag placeholder terdeteksi di dokumen (misal <code>&lt;&lt;NAMA&gt;&gt;</code> atau <code>{{NAMA}}</code>).
                 </div>
             `;
             return;
@@ -456,7 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.placeholders.forEach(tag => {
             const card = document.createElement('div');
-            card.className = 'mapping-item-card';
+            card.className = 'mapping-card';
 
             const optionsHtml = state.dataHeaders.map(header => {
                 const isSelected = state.columnMapping[tag] === header ? 'selected' : '';
@@ -464,23 +511,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }).join('');
 
             card.innerHTML = `
-                <div class="tag-badge">
-                    <span class="tag-symbol">&lt;&lt;</span>
-                    <strong class="tag-name">${escapeHtml(tag)}</strong>
-                    <span class="tag-symbol">&gt;&gt;</span>
-                </div>
-                <div class="mapping-arrow">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
-                </div>
-                <div class="select-wrapper">
-                    <select class="form-select mapping-select" data-tag="${escapeHtml(tag)}">
-                        <option value="">-- Abaikan (Kosongkan) --</option>
-                        ${optionsHtml}
-                    </select>
-                </div>
+                <span class="mapping-tag-name">&lt;&lt;${escapeHtml(tag)}&gt;&gt;</span>
+                <span class="mapping-arrow">→</span>
+                <select class="form-select mapping-select" data-tag="${escapeHtml(tag)}">
+                    <option value="">-- Abaikan --</option>
+                    ${optionsHtml}
+                </select>
             `;
 
             mappingGrid.appendChild(card);
@@ -500,7 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
         previewTableBody.innerHTML = '';
 
         const sampleRows = state.dataRows.slice(0, 5);
-        previewCountBadge.textContent = `${state.dataRows.length} total baris`;
+        previewCountBadge.textContent = `(${state.dataRows.length} total baris)`;
 
         const headTr = document.createElement('tr');
         headTr.innerHTML = '<th>#</th>' + state.dataHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join('');
@@ -514,7 +550,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `<td>${escapeHtml(String(val !== undefined ? val : ''))}</td>`;
             }).join('');
 
-            tr.innerHTML = `<td class="row-num">${idx + 1}</td>${colsHtml}`;
+            tr.innerHTML = `<td><strong>${idx + 1}</strong></td>${colsHtml}`;
             previewTableBody.appendChild(tr);
         });
     }
@@ -601,6 +637,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dropzoneData.querySelector('.dropzone-content').style.display = 'none';
 
             checkReadyState();
+            updateStatusBar();
             showAlert(`Demo Sample ${isWord ? 'Word' : 'PowerPoint'} berhasil dimuat! Siap digenerate.`, 'success');
         } catch (err) {
             console.error('Error loading sample data:', err);
@@ -629,10 +666,11 @@ document.addEventListener('DOMContentLoaded', () => {
         state.isProcessing = true;
         btnGenerate.disabled = true;
         progressCard.style.display = 'block';
-        progressBar.style.transform = 'scaleX(0)';
+        progressBar.style.width = '0%';
         progressPercent.textContent = '0%';
         progressStatus.textContent = 'Memulai proses mail merge...';
         progressDetails.textContent = 'Menyiapkan berkas dokumen...';
+        updateStatusBar();
 
         const startTime = performance.now();
         const isWord = state.docType === 'docx';
@@ -651,7 +689,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     pattern,
                     (current, total, currentFile) => {
                         const pct = Math.round((current / total) * 100);
-                        progressBar.style.transform = `scaleX(${pct / 100})`;
+                        progressBar.style.width = `${pct}%`;
                         progressPercent.textContent = `${pct}%`;
                         progressStatus.textContent = `Memproses dokumen ${current} dari ${total}...`;
                         progressDetails.textContent = currentFile;
@@ -665,7 +703,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         state.columnMapping,
                         (current, total, msg) => {
                             const pct = Math.round((current / total) * 100);
-                            progressBar.style.transform = `scaleX(${pct / 100})`;
+                            progressBar.style.width = `${pct}%`;
                             progressPercent.textContent = `${pct}%`;
                             progressStatus.textContent = `Menggabungkan surat ${current} dari ${total}...`;
                             progressDetails.textContent = msg;
@@ -678,7 +716,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         state.columnMapping,
                         (current, total, msg) => {
                             const pct = Math.round((current / total) * 100);
-                            progressBar.style.transform = `scaleX(${pct / 100})`;
+                            progressBar.style.width = `${pct}%`;
                             progressPercent.textContent = `${pct}%`;
                             progressStatus.textContent = `Menggabungkan slide ${current} dari ${total}...`;
                             progressDetails.textContent = msg;
@@ -688,7 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(2);
-            progressBar.style.transform = 'scaleX(1)';
+            progressBar.style.width = '100%';
             progressPercent.textContent = '100%';
             progressStatus.textContent = 'Selesai! Mengunduh berkas...';
             progressDetails.textContent = `Total waktu: ${elapsedSec} detik.`;
@@ -717,6 +755,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             state.isProcessing = false;
             btnGenerate.disabled = false;
+            updateStatusBar();
         }
     });
 
